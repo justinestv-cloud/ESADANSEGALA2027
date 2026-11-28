@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 const dir = mkdtempSync(join(tmpdir(), 'gala-test-'));
 process.env.GALA_DATA_DIR = dir;
-process.env.GALA_EDITOR_PASSWORD = 'mot-de-passe-de-test-assez-long-0123456789';
+process.env.GALA_EDITOR_PASSWORD = 'Danse2027';
 process.env.GALA_ORIGIN = 'https://gala.test';
 const seed = new DatabaseSync(join(dir, 'gala.sqlite'));
 seed.exec('CREATE TABLE gala_state (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL, revision INTEGER NOT NULL)');
@@ -69,4 +69,35 @@ assert.equal((await put({ ...base, documents: [doc] })).status, 200);
 assert.equal((await put(base)).status, 200);
 assert.deepEqual(stored().data.documents, [doc]);
 console.log('PASS : documents validés et conservés');
+
+// Mot de passe court accepté, clé de session indépendante, sessions fermées si le mot de passe change.
+const auth = await import('../lib/editor-auth.ts');
+assert.equal(auth.passwordMatches('Danse2027'), true);
+assert.equal(auth.passwordMatches('danse2027'), false);
+assert.equal(auth.passwordMatches(''), false);
+const { readFileSync, statSync } = await import('node:fs');
+assert.match(readFileSync(join(dir, 'session-secret'), 'utf8'), /^[0-9a-f]{64}$/);
+assert.equal(statSync(join(dir, 'session-secret')).mode & 0o777, 0o600);
+const token = auth.sessionToken(Date.now() + 3600_000);
+assert.ok(!token.includes('Danse2027'));
+assert.equal(auth.validSession(token), true);
+process.env.GALA_EDITOR_PASSWORD = 'NouveauMotDePasse';
+assert.equal(auth.validSession(token), false, 'changer le mot de passe ferme les sessions');
+process.env.GALA_EDITOR_PASSWORD = 'court';
+assert.equal(auth.passwordMatches('court'), false, 'moins de 8 caractères : refusé');
+assert.equal(auth.sessionToken(Date.now() + 1000), '');
+console.log('PASS : mot de passe court, clé de session séparée, sessions fermées au changement');
+
+// Blocage après 5 mots de passe faux depuis la même adresse.
+process.env.GALA_EDITOR_PASSWORD = 'Danse2027';
+const login = await import('../app/connexion/route.ts');
+const attempt = (password, ip = '203.0.113.7') => login.POST(new Request('https://gala.test/coulisses/connexion', { method: 'POST',
+  headers: { origin: 'https://gala.test', 'x-forwarded-for': ip, 'content-type': 'application/x-www-form-urlencoded' }, body: 'password=' + encodeURIComponent(password) }));
+const ok = await attempt('Danse2027');
+assert.equal(ok.headers.get('location'), '/coulisses/'); assert.match(ok.headers.get('set-cookie'), /gala_session=/);
+for (let i = 0; i < 4; i++) assert.equal((await attempt('faux')).headers.get('location'), '/coulisses/connexion?erreur');
+assert.equal((await attempt('faux')).headers.get('location'), '/coulisses/connexion?bloque');
+assert.equal((await attempt('Danse2027')).headers.get('location'), '/coulisses/connexion?bloque', 'même le bon mot de passe attend 15 minutes');
+assert.equal((await attempt('Danse2027', '198.51.100.1')).headers.get('location'), '/coulisses/', 'une autre adresse n’est pas bloquée');
+console.log('PASS : connexion, blocage après 5 essais pendant 15 minutes');
 rmSync(dir, { recursive: true, force: true });
