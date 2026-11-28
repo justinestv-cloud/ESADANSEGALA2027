@@ -1,42 +1,69 @@
 # Coulisses du gala sur Alwaysdata
 
-Cette copie Next.js utilise Node.js 24 et une base SQLite dans le dossier data.
+Version en service : https://esadanse.alwaysdata.net/coulisses
+
+Cette copie Next.js utilise Node.js 24 et une base SQLite dans le dossier `data`.
 La consultation est publique. L’accès du bureau utilise un mot de passe généré
-pour l’association. Les fiches des bénévoles sont réservées à cette session.
+pour l’association (`/coulisses/connexion`). Les fiches des bénévoles et les
+responsables de pôle sont réservés à cette session.
 
-## Installation
+## Onglets
 
-1. Extraire le dossier dans /home/esadanse/coulisses-alwaysdata, hors du dossier www.
-2. En SSH, entrer dans le dossier et exécuter `export NODEJS_VERSION=24`, puis
-   `npm ci` et `npm run build`.
-3. Créer `alwaysdata.env` à côté du script de démarrage avec ces deux variables.
-   Générer la valeur du mot de passe avec `openssl rand -hex 32`.
+Vue d’ensemble, rétro-planning (retards, semaine en cours puis mois par mois,
+repères J-…), toutes les tâches (filtre « À relancer »), tâches réalisées,
+documents utiles, ventes du gala, bénévoles par pôle (Bar, Restauration,
+Coulisses, Billetterie, Mambos) avec leurs responsables et, avec leur accord,
+leurs coordonnées. Chaque tâche ouverte propose un bouton « Relancer » qui
+prépare un SMS ou un e-mail quand le responsable est inscrit comme bénévole avec
+ses coordonnées. Le lien « Billetterie » (bureau connecté) ouvre l’espace de
+vente des places.
 
-       GALA_ORIGIN=https://coulisses-esadanse.alwaysdata.net
-       GALA_EDITOR_PASSWORD=VALEUR_GENEREE
+## Organisation du code
 
-   Protéger ce fichier avec `chmod 600 alwaysdata.env`.
-4. Dans Alwaysdata, ajouter un site Node.js pour coulisses-esadanse.alwaysdata.net.
-   Renseigner la commande `/home/esadanse/coulisses-alwaysdata/start-alwaysdata.sh`
-   et activer la redirection HTTPS. Si le dossier a été extrait ailleurs, adapter
-   le chemin dans la commande. Alwaysdata fournit IP et PORT au processus.
-5. Ouvrir le site et vérifier la consultation publique, la connexion du bureau
-   et l’enregistrement d’une modification. Confier le mot de passe au bureau
-   via son gestionnaire de mots de passe.
+- `app/page.tsx` assemble la page ; chaque onglet est dans `components/gala/`,
+  l’onglet des ventes dans `components/gala-sales.tsx`.
+- `lib/gala.ts` : types, constantes et outils partagés ; `lib/gala-sales.ts` :
+  calculs des ventes.
+- `app/api/state/route.ts` : lecture publique et enregistrement par le bureau.
+- `lib/editor-auth.ts`, `app/connexion`, `app/deconnexion` : connexion du bureau.
+- `lib/storage.ts` : base SQLite (`GALA_DATA_DIR`, par défaut `data`).
+- `lib/base-path.ts` : le chemin `/coulisses`. Les polices de `app/globals.css`
+  le reprennent en dur.
+
+## Vérifier
+
+    npm ci
+    npm test
+    npm run build
+
+## Mettre en ligne une nouvelle version
+
+Le site tourne depuis `/home/esadanse/coulisses-production` avec
+`start-alwaysdata.sh`, qui lance `node server.js` (build « standalone »).
+Ne jamais remplacer `data/` ni `alwaysdata.env` dans ce dossier.
+
+1. Dans ce dossier : `npm ci` puis `npm run build`.
+2. Préparer la mise à jour : le contenu de `.next/standalone/` (`server.js`,
+   `package.json`, `node_modules/`, `.next/`), plus `.next/static/` copié dans
+   `.next/static/` et le dossier `public/`.
+3. Arrêter le site dans Alwaysdata et sauvegarder `coulisses-production/data/`
+   ainsi que `server.js` et `.next/` (pour pouvoir revenir en arrière).
+4. Remplacer dans `coulisses-production` : `server.js`, `package.json`,
+   `.next/`, `node_modules/` et `public/`. Garder `data/`, `alwaysdata.env` et
+   `start-alwaysdata.sh`.
+5. Redémarrer le site, puis vérifier la consultation publique, la connexion du
+   bureau et l’enregistrement d’une modification.
+
+Les données existantes restent compatibles : les nouveaux champs (pôle,
+téléphone, e-mail, accord des bénévoles, responsables de pôle) sont facultatifs,
+et une page restée ouverte avec l’ancienne version ne peut pas effacer les
+ventes, documents ou responsables de pôle en enregistrant.
 
 ## Données
 
-La base livrée correspond à l’export du bureau à la révision 61. Elle
-contient 60 tâches. Les listes de bénévoles, de documents et de produits
-étaient vides dans cet export. La base est prête pour la première mise en ligne.
-
-Pour reprendre un export plus récent, connectez-vous comme éditrice aux
-Coulisses actuelles et enregistrez la réponse de /api/state en JSON.
-Vérifiez que canEdit vaut true dans le fichier obtenu.
-
-Pour tester l’import sans toucher à la base livrée, exécuter
+`import-gala.mjs` crée la base à partir d’un export JSON de `/api/state`
+(bureau connecté). Pour tester sans toucher à la base, exécuter
 `GALA_DATA_DIR=data-complet node import-gala.mjs /chemin/vers/export.json`.
-Pour utiliser cette base, ajouter `GALA_DATA_DIR=data-complet` à alwaysdata.env
-avant la première mise en ligne. L’import refuse d’écraser une base remplie.
-Conserver la base utilisée pour les mises à jour du code. Une copie du répertoire
-de données, effectuée lorsque le site est arrêté, sert de sauvegarde.
+L’import refuse d’écraser une base remplie. Une copie du répertoire de données,
+effectuée lorsque le site est arrêté, sert de sauvegarde. La base et
+`alwaysdata.env` ne sont jamais versionnés.

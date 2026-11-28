@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { BASE_PATH } from './base-path';
 
 export const sessionCookie = 'gala_session';
 
@@ -27,5 +28,5 @@ export function isEditor(request: Request) {
 }
 
 export function cookieOptions(request: Request) {
-  return { httpOnly: true, sameSite: 'strict' as const, path: '/coulisses', secure: (process.env.GALA_ORIGIN || request.url).startsWith('https:') };
+  return { httpOnly: true, sameSite: 'strict' as const, path: BASE_PATH, secure: (process.env.GALA_ORIGIN || request.url).startsWith('https:') };
 }

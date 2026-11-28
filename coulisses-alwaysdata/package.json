@@ -8,7 +8,8 @@
   "scripts": {
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next"
+    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
+    "test": "node --import ./tests/alias.mjs tests/access.mjs && node tests/week.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

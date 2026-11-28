@@ -12,4 +12,8 @@ Onglets : vue d’ensemble, rétro-planning (retards, semaine en cours puis mois
 
 Organisation du code : `app/page.tsx` assemble la page ; chaque onglet est dans `components/gala/` ; les types, constantes et outils partagés sont dans `lib/gala.ts`. Le lien « Billetterie » ouvre l’espace de vente des places dans un nouvel onglet, pour les coordinatrices.
 
+## Version en service sur Alwaysdata
+
+Le site en service est https://esadanse.alwaysdata.net/coulisses (connexion du bureau par mot de passe, onglet « Ventes du gala », base SQLite). Son code est dans le dossier `coulisses-alwaysdata/`, avec sa procédure de mise en ligne. Le reste du dépôt est l’ancienne version hébergée sur Sites.
+
 La documentation technique se trouve dans `DEVELOPMENT.md`.
