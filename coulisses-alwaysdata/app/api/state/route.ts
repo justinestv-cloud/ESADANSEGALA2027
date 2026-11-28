@@ -36,10 +36,10 @@ const current = () => database().prepare('SELECT data, revision FROM gala_state 
 
 export async function GET(req: Request) {
   const access = identity(req);
+  // Le site entier est réservé au bureau : rien n’est lisible sans connexion.
+  if (!access.canEdit) return new Response('Connexion du bureau requise.', {status:401, headers});
   const row = current();
   const data = row ? JSON.parse(row.data as string) : null;
-  // Les fiches des bénévoles (coordonnées, disponibilités) et les responsables de pôle restent réservés au bureau.
-  if (data && !access.canEdit) { data.volunteers = []; delete data.poleLeads; }
   return Response.json({data, revision: row?.revision || 0, ...access}, {headers});
 }
 export async function PUT(req: Request) {

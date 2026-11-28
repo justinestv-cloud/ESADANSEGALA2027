@@ -3,9 +3,12 @@
 Version en service : https://esadanse.alwaysdata.net/coulisses
 
 Cette copie Next.js utilise Node.js 24 et une base SQLite dans le dossier `data`.
-La consultation est publique. L’accès du bureau utilise un mot de passe généré
-pour l’association (`/coulisses/connexion`). Les fiches des bénévoles et les
-responsables de pôle sont réservés à cette session.
+Le site entier est réservé au bureau : sans session, toute adresse renvoie vers
+`/coulisses/connexion` et l’API répond 401. Le mot de passe est celui de
+`GALA_EDITOR_PASSWORD` dans `alwaysdata.env` ; la session dure 8 heures. Le site
+demande aux moteurs de recherche de ne pas l’indexer. Pour changer le mot de
+passe (après le gala ou si une personne quitte le bureau), modifier cette ligne
+(`openssl rand -hex 32`) puis redémarrer le site : toutes les sessions tombent.
 
 ## Onglets
 
@@ -51,8 +54,8 @@ Ne jamais remplacer `data/` ni `alwaysdata.env` dans ce dossier.
 4. Remplacer dans `coulisses-production` : `server.js`, `package.json`,
    `.next/`, `node_modules/` et `public/`. Garder `data/`, `alwaysdata.env` et
    `start-alwaysdata.sh`.
-5. Redémarrer le site, puis vérifier la consultation publique, la connexion du
-   bureau et l’enregistrement d’une modification.
+5. Redémarrer le site, puis vérifier que l’adresse renvoie vers la connexion,
+   que le mot de passe du bureau ouvre le site et qu’une modification s’enregistre.
 
 Les données existantes restent compatibles : les nouveaux champs (pôle,
 téléphone, e-mail, accord des bénévoles, responsables de pôle) sont facultatifs,

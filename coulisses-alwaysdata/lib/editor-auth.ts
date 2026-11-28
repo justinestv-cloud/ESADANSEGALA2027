@@ -20,8 +20,12 @@ export function sessionToken(expiry: number) {
 }
 
 export function isEditor(request: Request) {
-  const cookie = request.headers.get('cookie')?.split(';').map(value => value.trim())
-    .find(value => value.startsWith(sessionCookie + '='))?.slice(sessionCookie.length + 1);
+  return validSession(request.headers.get('cookie')?.split(';').map(value => value.trim())
+    .find(value => value.startsWith(sessionCookie + '='))?.slice(sessionCookie.length + 1));
+}
+
+/** Vrai si la valeur du cookie de session est une session du bureau valide et non expirée. */
+export function validSession(cookie: string | undefined) {
   if (!cookie) return false;
   const expires = Number(cookie.split('.')[0]);
   return Number.isSafeInteger(expires) && expires > Date.now() && equal(cookie, sessionToken(expires));
