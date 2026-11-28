@@ -1,0 +1,8 @@
+node_modules/
+.next/
+next-env.d.ts
+# Base SQLite et exports : ils restent sur le serveur, jamais dans le dépôt.
+data/
+data-*/
+alwaysdata.env
+*.sqlite
