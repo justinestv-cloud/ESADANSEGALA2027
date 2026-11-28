@@ -37,3 +37,15 @@ assert.deepEqual((await(await GET(new Request('https://gala.test/api/state'))).j
 assert.equal((await PUT(docRequest([]))).status,200);
 assert.deepEqual(JSON.parse(row.data).documents,[]);
 console.log('PASS: document create/read/delete, unsafe links blocked, old clients preserve documents');
+const lead={Bar:'Marie D.',Mambos:'Karim B.'};
+function leadRequest(extra,revision=row.revision){return new Request('https://gala.test/api/state',{method:'PUT',headers:{'oai-authenticated-user-id':'test-user','oai-authenticated-user-email':'kemie.stv@gmail.com',origin:'https://gala.test','content-type':'application/json'},body:JSON.stringify({data:{name:'Gala',tasks:[],documents:[],volunteers:[{id:'v1',name:'Léa',role:'',start:'',end:'',notes:'',pole:'Bar'}],...extra},revision})})}
+assert.equal((await PUT(leadRequest({poleLeads:['Marie']}))).status,400);
+assert.equal((await PUT(leadRequest({poleLeads:{Bar:42}}))).status,400);
+assert.equal((await PUT(leadRequest({poleLeads:lead}))).status,200);
+assert.deepEqual(JSON.parse(row.data).poleLeads,lead);
+assert.equal((await PUT(req('justine.stv@gmail.com',row.revision))).status,200);
+assert.deepEqual(JSON.parse(row.data).poleLeads,lead);
+const hidden=(await(await GET(new Request('https://gala.test/api/state'))).json()).data;
+assert.equal(hidden.poleLeads,undefined);assert.deepEqual(hidden.volunteers,[]);
+assert.deepEqual((await(await GET(req('kemie.stv@gmail.com'))).json()).data.poleLeads,lead);
+console.log('PASS: pole leads validated, kept for old clients and hidden from the public');

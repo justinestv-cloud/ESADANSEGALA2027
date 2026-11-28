@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   const row = await env.DB!.prepare('SELECT data, revision FROM gala_state WHERE owner = ?').bind(GALA_KEY).first();
   const data = row ? JSON.parse(row.data as string) : null;
   // Volunteer availability and personal notes remain visible to coordinators only.
-  if (data && !access.canEdit) data.volunteers = [];
+  if (data && !access.canEdit) { data.volunteers = []; delete data.poleLeads; }
   return Response.json({data, revision: row?.revision || 0, ...access}, {headers});
 }
 export async function PUT(req: Request) {
@@ -31,10 +31,16 @@ export async function PUT(req: Request) {
     if (!d || typeof d.id!=='string' || typeof d.title!=='string' || !d.title.trim() || d.title.length>200 || typeof d.url!=='string' || typeof d.category!=='string' || typeof d.notes!=='string' || d.notes.length>2000) return true;
     try {const u=new URL(d.url);return !['https:','http:'].includes(u.protocol)||Boolean(u.username||u.password);} catch {return true;}
   }))) return new Response('Document invalide : vérifiez le titre et le lien http ou https.', {status:400, headers});
-  // Older open clients do not send documents: preserve them when saving tasks.
-  if (body.data.documents === undefined) {
+  if (body.data.poleLeads !== undefined && (typeof body.data.poleLeads !== 'object' || body.data.poleLeads === null || Array.isArray(body.data.poleLeads) || Object.values(body.data.poleLeads as Record<string,unknown>).some(v=>typeof v!=='string'||v.length>300)))
+    return new Response('Responsables de pôle invalides.', {status:400, headers});
+  if (body.data.volunteers.some((v:{pole?:unknown})=>v?.pole!==undefined&&(typeof v.pole!=='string'||v.pole.length>100)))
+    return new Response('Pôle de bénévole invalide.', {status:400, headers});
+  // Older open clients do not send documents or pole leads: preserve them when saving tasks.
+  if (body.data.documents === undefined || body.data.poleLeads === undefined) {
     const existing = await env.DB!.prepare('SELECT data, revision FROM gala_state WHERE owner = ?').bind(GALA_KEY).first();
-    body.data.documents = existing ? (JSON.parse(existing.data as string).documents || []) : [];
+    const previous = existing ? JSON.parse(existing.data as string) : {};
+    if (body.data.documents === undefined) body.data.documents = previous.documents || [];
+    if (body.data.poleLeads === undefined) body.data.poleLeads = previous.poleLeads || {};
   }
   const data = JSON.stringify(body.data);
   if (data.length > 1000000) return new Response('Données trop volumineuses', {status:413, headers});

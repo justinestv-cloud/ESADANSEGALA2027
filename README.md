@@ -8,4 +8,6 @@ Ce dépôt contient les fichiers du site. Les données enregistrées dans la bas
 
 L'accès partagé aux tâches est configuré sur le site : consultation publique et modification réservée aux deux comptes autorisés après connexion ChatGPT. Les changements sont partagés et actualisés toutes les 15 secondes hors formulaire ouvert. Les données des bénévoles restent réservées aux coordinatrices. La publication automatique depuis GitHub n'est pas configurée.
 
+Onglets : vue d’ensemble, rétro-planning (retards, semaine en cours puis mois par mois, avec repères J-… par rapport à la date du gala), toutes les tâches (filtre « À relancer »), tâches réalisées, documents utiles et bénévoles par pôle (Bar, Restauration, Coulisses, Billetterie, Mambos) avec leurs responsables. Chaque tâche ouverte propose un bouton « Relancer » qui prépare un message à copier et note la relance. Le lien « Billetterie » ouvre l’espace de vente des places dans un nouvel onglet, pour les coordinatrices.
+
 La documentation technique se trouve dans `DEVELOPMENT.md`.
