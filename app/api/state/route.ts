@@ -4,6 +4,24 @@ import { env } from 'cloudflare:workers';
 const GALA_KEY = 'nWOFERISRWhCvNvI0CDvNjRd6BfNf2f9EN4QTH7SKJB5QECYbMPbhG';
 const EDITORS = new Set(['justine.stv@gmail.com', 'kemie.stv@gmail.com']);
 export const dynamic = 'force-dynamic';
+
+type Body = { revision: number; data: { tasks: unknown[]; volunteers: unknown[]; documents?: unknown[]; poleLeads?: unknown } };
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+const shortText = (x: unknown, max: number) => typeof x === 'string' && x.length <= max;
+const optionalText = (x: unknown, max: number) => x === undefined || shortText(x, max);
+function invalidDocument(x: unknown) {
+  if (!isRecord(x) || typeof x.id !== 'string' || !shortText(x.title, 200) || !(x.title as string).trim()
+    || typeof x.url !== 'string' || typeof x.category !== 'string' || !shortText(x.notes, 2000)) return true;
+  try { const u = new URL(x.url); return !['https:', 'http:'].includes(u.protocol) || Boolean(u.username || u.password); } catch { return true; }
+}
+function invalidVolunteer(x: unknown) {
+  if (!isRecord(x)) return true;
+  const email = typeof x.email === 'string' ? x.email.trim() : '';
+  return !optionalText(x.pole, 100) || !optionalText(x.phone, 30) || !optionalText(x.email, 200)
+    || (typeof x.phone === 'string' && /[^\d\s+().-]/.test(x.phone))
+    || (email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    || (x.consent !== undefined && typeof x.consent !== 'boolean');
+}
 function identity(req: Request) {
   const signedIn = Boolean(req.headers.get('oai-authenticated-user-id'));
   const email = (req.headers.get('oai-authenticated-user-email') || '').trim().toLowerCase();
@@ -23,26 +41,25 @@ export async function PUT(req: Request) {
   if (!access.signedIn) return new Response('Connectez-vous pour modifier le gala.', {status:401, headers});
   if (!access.canEdit) return new Response('La modification est réservée à Justine et Kémie.', {status:403, headers});
   if (req.headers.get('origin') !== new URL(req.url).origin) return new Response('Origine refusée', {status:403, headers});
-  let body: any;
+  let body: Body;
   try { body = await req.json(); } catch { return new Response('Données invalides', {status:400, headers}); }
-  if (!body?.data || !Array.isArray(body.data.tasks) || !Array.isArray(body.data.volunteers) || !Number.isInteger(body.revision) || body.revision < 0)
+  const d = body?.data;
+  if (!d || !Array.isArray(d.tasks) || !Array.isArray(d.volunteers) || !Number.isInteger(body.revision) || body.revision < 0)
     return new Response('Données invalides', {status:400, headers});
-  if (body.data.documents !== undefined && (!Array.isArray(body.data.documents) || body.data.documents.some((d:any)=>{
-    if (!d || typeof d.id!=='string' || typeof d.title!=='string' || !d.title.trim() || d.title.length>200 || typeof d.url!=='string' || typeof d.category!=='string' || typeof d.notes!=='string' || d.notes.length>2000) return true;
-    try {const u=new URL(d.url);return !['https:','http:'].includes(u.protocol)||Boolean(u.username||u.password);} catch {return true;}
-  }))) return new Response('Document invalide : vérifiez le titre et le lien http ou https.', {status:400, headers});
-  if (body.data.poleLeads !== undefined && (typeof body.data.poleLeads !== 'object' || body.data.poleLeads === null || Array.isArray(body.data.poleLeads) || Object.values(body.data.poleLeads as Record<string,unknown>).some(v=>typeof v!=='string'||v.length>300)))
+  if (d.documents !== undefined && (!Array.isArray(d.documents) || d.documents.some(invalidDocument)))
+    return new Response('Document invalide : vérifiez le titre et le lien http ou https.', {status:400, headers});
+  if (d.poleLeads !== undefined && (!isRecord(d.poleLeads) || Object.values(d.poleLeads).some(v => !shortText(v, 300))))
     return new Response('Responsables de pôle invalides.', {status:400, headers});
-  if (body.data.volunteers.some((v:{pole?:unknown})=>v?.pole!==undefined&&(typeof v.pole!=='string'||v.pole.length>100)))
-    return new Response('Pôle de bénévole invalide.', {status:400, headers});
+  if (d.volunteers.some(invalidVolunteer))
+    return new Response('Bénévole invalide : vérifiez le pôle, le téléphone et l’e-mail.', {status:400, headers});
   // Older open clients do not send documents or pole leads: preserve them when saving tasks.
-  if (body.data.documents === undefined || body.data.poleLeads === undefined) {
+  if (d.documents === undefined || d.poleLeads === undefined) {
     const existing = await env.DB!.prepare('SELECT data, revision FROM gala_state WHERE owner = ?').bind(GALA_KEY).first();
     const previous = existing ? JSON.parse(existing.data as string) : {};
-    if (body.data.documents === undefined) body.data.documents = previous.documents || [];
-    if (body.data.poleLeads === undefined) body.data.poleLeads = previous.poleLeads || {};
+    if (d.documents === undefined) d.documents = previous.documents || [];
+    if (d.poleLeads === undefined) d.poleLeads = previous.poleLeads || {};
   }
-  const data = JSON.stringify(body.data);
+  const data = JSON.stringify(d);
   if (data.length > 1000000) return new Response('Données trop volumineuses', {status:413, headers});
   const statement = body.revision === 0
     ? env.DB!.prepare('INSERT OR IGNORE INTO gala_state (owner,data,revision) VALUES (?,?,1)').bind(GALA_KEY,data)

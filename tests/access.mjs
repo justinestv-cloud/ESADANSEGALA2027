@@ -49,3 +49,11 @@ const hidden=(await(await GET(new Request('https://gala.test/api/state'))).json(
 assert.equal(hidden.poleLeads,undefined);assert.deepEqual(hidden.volunteers,[]);
 assert.deepEqual((await(await GET(req('kemie.stv@gmail.com'))).json()).data.poleLeads,lead);
 console.log('PASS: pole leads validated, kept for old clients and hidden from the public');
+function volunteerRequest(v){return leadRequest({poleLeads:lead,volunteers:[{id:'v2',name:'Tom',role:'',start:'',end:'',notes:'',pole:'Mambos',...v}]})}
+assert.equal((await PUT(volunteerRequest({phone:'06 12 34 56 78',email:'tom@example.com',consent:true}))).status,200);
+assert.equal((await PUT(volunteerRequest({phone:'<script>'}))).status,400);
+assert.equal((await PUT(volunteerRequest({email:'pas-un-mail'}))).status,400);
+assert.equal((await PUT(volunteerRequest({consent:'oui'}))).status,400);
+assert.equal((await PUT(volunteerRequest({phone:'',email:'',consent:false}))).status,200);
+assert.deepEqual((await(await GET(new Request('https://gala.test/api/state'))).json()).data.volunteers,[]);
+console.log('PASS: volunteer contacts validated and never shown to the public');
