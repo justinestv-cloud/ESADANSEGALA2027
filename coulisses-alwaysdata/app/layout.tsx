@@ -3,12 +3,13 @@ import type { Metadata, Viewport } from 'next';
 import { withBase } from '@/lib/base-path';
 
 export const metadata: Metadata = {
-  title: 'Coulisses · ESA Danse',
+  title: 'Coulisses — ESA Danse',
   description: 'Ton espace de préparation du gala de danse : tâches, bénévoles et rappels.',
   robots: { index: false, follow: false },
   // Installable sur l’écran d’accueil d’un téléphone (« Sur l’écran d’accueil »).
   manifest: withBase('/manifest.webmanifest'),
-  icons: { icon: withBase('/brand/icon-192.png'), apple: withBase('/brand/apple-touch-icon.png') },
+  // Même icône d’onglet que l’espace organisateurs de la billetterie.
+  icons: { icon: withBase('/brand/favicon.png'), apple: withBase('/brand/apple-touch-icon.png') },
   appleWebApp: { capable: true, title: 'Coulisses', statusBarStyle: 'default' },
 };
 

@@ -62,3 +62,23 @@ input,select,textarea{font-size:16px}
 .sales-table .sale-name,.sales-table .sale-edit{grid-column:1/-1}
 }
 .listlabel{letter-spacing:0;font-size:12px}
+
+/* Tailles alignées sur l’espace organisateurs de la billetterie (texte de base 16 px, menu 15 px) */
+body{font-size:16px}
+.primary,.hero button{font-size:15px}.eyebrow{font-size:11px}
+.stats article>span{font-size:14px}.stats small{font-size:13px}
+.sectiontitle button,.sectiontitle>span{font-size:13px}
+.empty p,.empty button,.poles button{font-size:14px}
+.tasktitle strong{font-size:16px}.tasktitle span{font-size:14px}.tag{font-size:12px}.due{font-size:13px}.due small.jlabel{font-size:12px}
+.filters select,.filters input{font-size:15px}
+.tip,.tip p,.document-card p,.follow-message p{font-size:15px}
+.volunteer>span,.muted,.notice,.error,label,.danger,.pole-add,.volunteer.compact p,.follow-send a,.follow-send button{font-size:14px}
+footer,footer button,.pole-head small,.volunteer.compact>span.slot,.follow-message small{font-size:13px}
+.pole-lead small{font-size:11px}.pole-lead strong{font-size:16px}
+@media(min-width:721px){
+aside{width:260px}main{margin-left:260px;width:calc(100% - 260px)}
+nav button,nav a.navlink,.asidebottom button{font-size:15px;padding:11px 14px}nav svg{width:20px;height:20px}
+.project strong{font-size:16px}
+}
+.asidebottom{display:flex;flex-direction:column;gap:2px}.asidebottom button,.asidebottom .sidelink{display:flex;gap:12px;align-items:center;padding:11px 14px;font-size:15px;border-radius:8px;color:#77504c;text-decoration:none}.asidebottom .sidelink:hover,.asidebottom button:hover{background:#fff6e4}
+.heading{margin-top:32px}

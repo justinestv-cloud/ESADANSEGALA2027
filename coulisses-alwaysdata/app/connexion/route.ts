@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookieOptions, originMatches, passwordMatches, sessionCookie, sessionToken } from '@/lib/editor-auth';
 import { withBase } from '@/lib/base-path';
 
-const page = (message: string) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Connexion · Coulisses</title><link rel="icon" href="${withBase('/brand/esa-danse.png')}"><style>
+const page = (message: string) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Connexion — Coulisses — ESA Danse</title><link rel="icon" href="${withBase('/brand/favicon.png')}"><style>
 @font-face{font-family:'Chau Philomene One';src:url('${withBase('/brand/chau.ttf')}') format('truetype');font-display:swap}
 @font-face{font-family:'Glacial Indifference';src:url('${withBase('/brand/glacial-regular.woff2')}') format('woff2');font-display:swap}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:#fff6e4;color:#3b1d17;font-family:'Glacial Indifference',system-ui,sans-serif}

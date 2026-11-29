@@ -34,7 +34,6 @@ export default function GalaApp() {
   const [data, setData] = useState<Data>(initialData);
   const [revision, setRevision] = useState(0);
   const [canEdit, setCanEdit] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -57,7 +56,7 @@ export default function GalaApp() {
         const x = await r.json() as StateResponse;
         if (cancelled) return;
         if (x.data) setData(x.data);
-        setRevision(x.revision); setCanEdit(x.canEdit); setSignedIn(x.signedIn); setReady(true);
+        setRevision(x.revision); setCanEdit(x.canEdit); setReady(true);
       } catch (e) { if (!cancelled) setError((e as Error).message); }
     }
     if (!editing && !busy) load();
@@ -95,9 +94,6 @@ export default function GalaApp() {
         <SidebarBottom />
       </aside>
       <main>
-        <header>
-          <div className="saved">{busy ? 'Enregistrement… · ' : !ready ? 'Chargement… · ' : ''}<a href={withBase(signedIn ? '/deconnexion' : '/connexion')} target="_top">{signedIn ? 'Se déconnecter' : 'Connexion du bureau'}</a></div>
-        </header>
         <Heading view={view} />
         {error && <div role="alert" className="error">{error} <button onClick={() => location.reload()}>Recharger</button></div>}
         {notice && <div role="status" className="notice">{notice}<button className="icon" aria-label="Fermer" onClick={() => setNotice('')}><X size={15} /></button></div>}
@@ -127,7 +123,8 @@ function SidebarBottom() {
   const { canEdit } = useGala();
   const { openSettings } = useActions();
   return <div className="asidebottom">
-    <button disabled={!canEdit} onClick={openSettings}><Settings size={17} /> Paramètres du gala</button>
+    <button disabled={!canEdit} onClick={openSettings}><Settings size={19} /> Paramètres du gala</button>
+    <a className="sidelink" href={withBase('/deconnexion')}><LogOut size={19} /> Se déconnecter</a>
   </div>;
 }
 
