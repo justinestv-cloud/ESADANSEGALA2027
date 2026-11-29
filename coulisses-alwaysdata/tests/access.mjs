@@ -86,6 +86,9 @@ assert.equal(auth.validSession(token), false, 'changer le mot de passe ferme les
 process.env.GALA_EDITOR_PASSWORD = 'court';
 assert.equal(auth.passwordMatches('court'), false, 'moins de 8 caractères : refusé');
 assert.equal(auth.sessionToken(Date.now() + 1000), '');
+process.env.GALA_EDITOR_PASSWORD = 'Opéra@2027'.normalize('NFC');
+assert.equal(auth.passwordMatches('Opéra@2027'.normalize('NFD')), true, 'é composé ou décomposé');
+assert.equal(auth.passwordMatches('Opera@2027'), false);
 console.log('PASS : mot de passe court, clé de session séparée, sessions fermées au changement');
 
 // Blocage après 5 mots de passe faux depuis la même adresse.

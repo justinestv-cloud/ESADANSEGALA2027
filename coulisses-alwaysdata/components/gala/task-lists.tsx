@@ -44,7 +44,7 @@ export function CompletedTasks() {
     <div className="sectiontitle"><h2>Tâches réalisées</h2><span>{shown.length} sur {done.length} terminée(s)</span></div>
     <TaskRows tasks={shown} />
     {!shown.length && <div className="empty"><Check />
-      <h3>{done.length ? 'Aucun résultat' : 'Les premières réussites arrivent'}</h3>
+      <h3>{done.length ? 'Aucun résultat' : 'Aucune tâche terminée'}</h3>
       <p>{done.length ? 'Essaie un autre mot dans ta recherche.' : 'Les tâches apparaîtront ici dès qu’elles seront enregistrées avec le statut « Terminé ».'}</p></div>}
     {canEdit && done.length > 0 && <p className="muted" style={{ padding: '16px' }}>Clique sur une tâche pour ajouter ou modifier son commentaire. Décoche-la pour la remettre à faire.</p>}
   </section>;

@@ -1,5 +1,5 @@
 'use client';
-import { ArrowUpRight, CalendarDays, Music2, Ticket } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Ticket } from 'lucide-react';
 import { boardPoles, dateLabel, galaCountdown, TICKETING_URL } from '../../lib/gala';
 import { weekBounds } from '../../lib/gala-week';
 import { taskLists, useActions, useGala } from './context';
@@ -18,16 +18,15 @@ export function Overview() {
         <p>{data.date ? dateLabel(data.date) : 'La date du gala reste à définir'} {data.place && ' · ' + data.place}</p>
         <button disabled={!canEdit} onClick={openSettings}>Renseigner mon gala <ArrowUpRight size={16} /></button>
       </div>
-      <div className="heroart"><div>On entre<br /><em>en scène.</em></div><Music2 size={64} /></div>
     </section>
 
     <section className="stats">
       <article><span>Tâches terminées</span><strong>{lists.done}<small> / {total}</small></strong>
         <div className="progress"><i style={{ width: lists.done / Math.max(1, total) * 100 + '%' }} /></div></article>
-      <article><span>En cours</span><strong>{data.tasks.filter(t => t.status === 'En cours').length}</strong><small>Les préparatifs avancent</small></article>
+      <article><span>En cours</span><strong>{data.tasks.filter(t => t.status === 'En cours').length}</strong></article>
       <article><span>À attribuer</span><strong>{data.tasks.filter(t => !t.owner && t.status !== 'Terminé').length}</strong><small>Sans responsable désigné</small></article>
       <article><span>En retard</span><strong className={lists.late.length ? 'red' : ''}>{lists.late.length}</strong>
-        <small>{lists.late.length ? 'Des échéances à revoir' : 'Tout est sous contrôle'}</small></article>
+        <small>{lists.late.length ? 'Échéances dépassées' : 'Aucun retard'}</small></article>
     </section>
 
     <div className="tip supervision weekly-summary">
@@ -50,8 +49,8 @@ export function Overview() {
       <section className="panel">
         <div className="sectiontitle"><h2>Les prochaines étapes</h2><button onClick={() => setView('Rétro-planning')}>Tout voir ↗</button></div>
         {lists.upcoming.length ? <TaskRows tasks={lists.upcoming.slice(0, 5)} /> : <div className="empty"><CalendarDays />
-          <h3>Posons les premières dates</h3>
-          <p>Les tâches sont prêtes. Ajoute des échéances pour voir apparaître tes prochaines étapes.</p>
+          <h3>Aucune échéance</h3>
+          <p>Ajoute des dates aux tâches pour voir les prochaines étapes ici.</p>
           <button onClick={() => setView('Toutes les tâches')}>Planifier les tâches →</button></div>}
       </section>
       <section className="panel poles"><h2>Les pôles du bureau</h2>

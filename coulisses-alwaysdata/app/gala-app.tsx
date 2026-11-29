@@ -16,14 +16,11 @@ const navigation: [typeof LayoutDashboard, View][] = [
   [LayoutDashboard, 'Vue d’ensemble'], [CalendarDays, 'Rétro-planning'], [ListChecks, 'Toutes les tâches'],
   [Check, 'Tâches réalisées'], [FolderOpen, 'Documents utiles'], [ShoppingBasket, 'Ventes du gala'], [Users, 'Bénévoles'],
 ];
-const subtitles: Record<View, string> = {
-  'Vue d’ensemble': 'Tout pour un gala qui se déroule en toute sérénité.',
+const subtitles: Partial<Record<View, string>> = {
   'Rétro-planning': 'Toutes les échéances jusqu’au jour J, de la plus urgente à la plus lointaine.',
-  'Toutes les tâches': 'La préparation avance, une tâche à la fois.',
   'Tâches réalisées': 'Tout ce qui est terminé, avec les commentaires de réalisation.',
   'Documents utiles': 'Les liens du gala, réunis au même endroit.',
   'Ventes du gala': 'Les achats, les quantités et le bilan de la buvette.',
-  'Bénévoles': 'Des responsables par pôle et une équipe engagée.',
 };
 
 type StateResponse = { data: Data | null; revision: number; canEdit: boolean; signedIn: boolean };
@@ -82,8 +79,8 @@ export default function GalaApp() {
   return <GalaContext.Provider value={gala}>
     <div className="shell">
       <aside>
-        <div className="brand"><img src={withBase('/brand/esa-danse.png')} alt="ESA Danse" width="112" height="98" /><span>Coulisses<small>L’ESPACE DU GALA</small></span></div>
-        <div className="project">ASSOCIATION DE DANSE<strong>{data.name}</strong><span>Organisation & bénévoles</span></div>
+        <div className="brand"><img src={withBase('/brand/esa-danse.png')} alt="ESA Danse" width="112" height="98" /><span>Coulisses</span></div>
+        <div className="project"><strong>{data.name}</strong></div>
         <nav>
           {visibleNavigation.map(([Icon, label]) => <button key={label} className={view === label ? 'active' : ''} onClick={() => setView(label)}><Icon size={19} />{label}</button>)}
           {canEdit && <a className="navlink" href={TICKETING_URL} target="_blank" rel="noopener noreferrer"><Ticket size={19} />Billetterie<ArrowUpRight size={14} /></a>}
@@ -92,8 +89,7 @@ export default function GalaApp() {
       </aside>
       <main>
         <header>
-          <span>ESA DANSE <i>/</i> LE GALA</span>
-          <div className="saved">{busy ? 'Enregistrement…' : ready ? (canEdit ? '● Modifications partagées' : '● Lecture seule') : 'Chargement…'} · <a href={withBase(signedIn ? '/deconnexion' : '/connexion')} target="_top">{signedIn ? 'Se déconnecter' : 'Connexion du bureau'}</a></div>
+          <div className="saved">{busy ? 'Enregistrement… · ' : !ready ? 'Chargement… · ' : ''}<a href={withBase(signedIn ? '/deconnexion' : '/connexion')} target="_top">{signedIn ? 'Se déconnecter' : 'Connexion du bureau'}</a></div>
         </header>
         <Heading view={view} />
         {error && <div role="alert" className="error">{error} <button onClick={() => location.reload()}>Recharger</button></div>}
@@ -106,7 +102,6 @@ export default function GalaApp() {
         {view === 'Ventes du gala' && <Sales />}
         {view === 'Bénévoles' && canEdit && <Volunteers />}
         <footer>
-          <span>Coulisses · Chaque détail compte, chaque bénévole aussi.</span>
           <button onClick={() => download(JSON.stringify(data, null, 2), 'sauvegarde-gala.json', 'application/json')}><Download size={14} /> Exporter mes données</button>
         </footer>
       </main>
@@ -119,8 +114,6 @@ function SidebarBottom() {
   const { canEdit } = useGala();
   const { openSettings } = useActions();
   return <div className="asidebottom">
-    <div className="private">{canEdit ? '● Accès modification' : '● Consultation publique'}</div>
-    <p>Un peu d’organisation,<br />beaucoup de danse.</p>
     <button disabled={!canEdit} onClick={openSettings}><Settings size={17} /> Paramètres du gala</button>
   </div>;
 }
@@ -133,7 +126,7 @@ function Heading({ view }: { view: View }) {
     : view === 'Bénévoles' ? ['Ajouter un bénévole', () => openVolunteer()]
     : ['Ajouter une tâche', () => openTask()];
   return <div className="heading">
-    <div><div className="eyebrow">PRÉPARER, RÉPARTIR, PROFITER</div><h1>{view}</h1><p>{subtitles[view]}</p></div>
+    <div><h1>{view}</h1>{subtitles[view] && <p>{subtitles[view]}</p>}</div>
     <button className="primary" hidden={view === 'Tâches réalisées'} disabled={!ready || !canEdit} onClick={onAdd}><Plus size={18} />{label}</button>
   </div>;
 }

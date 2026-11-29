@@ -18,7 +18,8 @@ export function originMatches(request: Request) {
   return request.headers.get('origin') === (process.env.GALA_ORIGIN || new URL(request.url).origin);
 }
 
-const sha256 = (value: string) => createHash('sha256').update(value).digest();
+// NFC : un « é » tapé comme un seul caractère ou comme « e » + accent compte pour le même mot de passe.
+const sha256 = (value: string) => createHash('sha256').update(value.normalize('NFC')).digest();
 const editorPassword = () => {
   const password = process.env.GALA_EDITOR_PASSWORD || '';
   return password.length >= MIN_PASSWORD_LENGTH ? password : '';

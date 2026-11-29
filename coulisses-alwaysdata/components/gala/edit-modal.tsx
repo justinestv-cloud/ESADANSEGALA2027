@@ -11,7 +11,7 @@ import { SaleFields } from '../gala-sales';
 import { useGala, type Editing, type FollowUpDraft, type ReminderDraft } from './context';
 
 const titles: Record<Editing['kind'], string> = {
-  task: 'Une tâche, un pas de plus', followup: 'Relancer', reminder: 'Créer un rappel', document: 'Document utile',
+  task: 'Tâche', followup: 'Relancer', reminder: 'Créer un rappel', document: 'Document utile',
   volunteer: 'Mission bénévole', sale: 'Produit du gala', lead: 'Responsable(s) du pôle', settings: 'Mon gala',
 };
 
