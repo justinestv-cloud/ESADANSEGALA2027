@@ -1,4 +1,20 @@
 import './globals.css';
+import type { Metadata, Viewport } from 'next';
 import { withBase } from '@/lib/base-path';
-export const metadata={title:'Coulisses · Le gala en toute sérénité',icons:{icon:withBase('/brand/esa-danse.png'),apple:withBase('/brand/esa-danse.png')},description:'Votre espace de préparation du gala de danse : tâches, bénévoles et rappels.',robots:{index:false,follow:false}};
-export default function Layout({children}:{children:React.ReactNode}){return <html lang="fr"><body>{children}</body></html>}
+
+export const metadata: Metadata = {
+  title: 'Coulisses · ESA Danse',
+  description: 'Ton espace de préparation du gala de danse : tâches, bénévoles et rappels.',
+  robots: { index: false, follow: false },
+  // Installable sur l’écran d’accueil d’un téléphone (« Sur l’écran d’accueil »).
+  manifest: withBase('/manifest.webmanifest'),
+  icons: { icon: withBase('/brand/icon-192.png'), apple: withBase('/brand/apple-touch-icon.png') },
+  appleWebApp: { capable: true, title: 'Coulisses', statusBarStyle: 'default' },
+};
+
+// viewportFit « cover » : la barre d’onglets du bas tient compte de la zone du geste d’accueil sur iPhone.
+export const viewport: Viewport = { themeColor: '#9a0000', viewportFit: 'cover', width: 'device-width', initialScale: 1 };
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <html lang="fr"><body>{children}</body></html>;
+}

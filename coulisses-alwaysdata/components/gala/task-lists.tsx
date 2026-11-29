@@ -1,13 +1,16 @@
 'use client';
 import { useState } from 'react';
-import { Check, Search } from 'lucide-react';
+import { Check, Search, SlidersHorizontal } from 'lucide-react';
 import { boardPoles, isFollowUpDue, taskGroups, taskStatuses } from '../../lib/gala';
-import { useGala } from './context';
+import { defaultFilters, useGala } from './context';
 import { TaskRows } from './task-rows';
 
 export function AllTasks() {
   const { data, today, canEdit, filters, setFilters } = useGala();
   const set = (patch: Partial<typeof filters>) => setFilters({ ...filters, ...patch });
+  // Sur téléphone, les menus de filtre sont repliés derrière un bouton qui indique combien sont actifs.
+  const active = (['category', 'boardPole', 'owner', 'status'] as const).filter(k => filters[k] !== defaultFilters[k]).length;
+  const [open, setOpen] = useState(active > 0);
   const owners = Array.from(new Set([...data.tasks.map(t => t.owner), ...data.volunteers.map(v => v.name)].filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fr'));
   const visible = data.tasks.filter(t =>
     (filters.category === 'Toutes les catégories' || t.pole === filters.category)
@@ -18,6 +21,9 @@ export function AllTasks() {
   return <section className="panel">
     <div className="filters">
       <div className="search"><Search size={17} /><input aria-label="Rechercher une tâche" placeholder="Rechercher une tâche, un responsable…" value={filters.query} onChange={e => set({ query: e.target.value })} /></div>
+      <button type="button" className="filter-toggle" aria-expanded={open} onClick={() => setOpen(!open)}><SlidersHorizontal size={16} />Filtres{active > 0 && ' (' + active + ')'}</button>
+      {active > 0 && <button type="button" className="filter-reset" onClick={() => setFilters({ ...defaultFilters, query: filters.query })}>Effacer les filtres</button>}
+      <div className={'filter-selects' + (open ? ' open' : '')}>
       <select aria-label="Filtrer par catégorie" value={filters.category} onChange={e => set({ category: e.target.value })}>
         {['Toutes les catégories', ...Object.keys(taskGroups)].map(p => <option key={p}>{p}</option>)}</select>
       <select aria-label="Filtrer par pôle du bureau" value={filters.boardPole} onChange={e => set({ boardPole: e.target.value })}>
@@ -26,8 +32,9 @@ export function AllTasks() {
         {['Tous les responsables', 'Sans responsable', ...owners].map(p => <option key={p}>{p}</option>)}</select>
       <select aria-label="Filtrer par statut" value={filters.status} onChange={e => set({ status: e.target.value })}>
         {['Tous les statuts', ...taskStatuses, 'À relancer'].map(p => <option key={p}>{p}</option>)}</select>
+      </div>
     </div>
-    <div className="listlabel">{visible.length} TÂCHES · {canEdit ? 'CLIQUE SUR UNE TÂCHE POUR LA MODIFIER' : 'CLIQUE SUR UNE TÂCHE POUR LA CONSULTER'}</div>
+    <div className="listlabel">{visible.length} tâche{visible.length > 1 ? 's' : ''} · {canEdit ? 'choisis une tâche pour la modifier' : 'choisis une tâche pour la consulter'}</div>
     <TaskRows tasks={visible} />
     {!visible.length && <div className="empty">Aucune tâche ne correspond à ces filtres.</div>}
   </section>;

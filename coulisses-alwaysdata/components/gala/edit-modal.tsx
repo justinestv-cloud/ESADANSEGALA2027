@@ -105,13 +105,13 @@ function FollowUpForm({ initial }: { initial: FollowUpDraft }) {
         <button type="button" onClick={() => navigator.clipboard?.writeText(message).then(() => setCopied(true), () => setCopied(false))}>
           <Copy size={15} /> {copied ? 'Message copié' : 'Copier'}</button>
       </div>
-      {!contact && <small>{f.owner ? 'Ajoutez « ' + f.owner + ' » dans Bénévoles avec son téléphone ou son e-mail pour l’envoyer en un clic.' : 'Indiquez un responsable sur la tâche pour pouvoir le relancer en un clic.'}</small>}
+      {!contact && <small>{f.owner ? 'Ajoute « ' + f.owner + ' » dans Bénévoles avec son téléphone ou son e-mail pour l’envoyer en un clic.' : 'Indique un responsable sur la tâche pour pouvoir le relancer en un clic.'}</small>}
     </div>
     <label className="inline-check"><input type="checkbox" checked={f.didFollowUp} onChange={e => set({ didFollowUp: e.target.checked })} /> J’ai relancé cette personne</label>
     {f.didFollowUp && <label>Date de la relance<input required type="date" value={f.followDate} onChange={e => set({ followDate: e.target.value })} /></label>}
     <label>Prochaine relance (facultatif)<input type="date" min={f.didFollowUp ? f.followDate : undefined} value={f.followUp || ''} onChange={e => set({ followUp: e.target.value })} /></label>
     <label>Notes et retour du responsable<textarea value={f.notes} onChange={e => set({ notes: e.target.value })} /></label>
-    <p className="muted">Le SMS ou l’e-mail s’ouvre dans votre application : c’est vous qui l’envoyez.</p>
+    <p className="muted">Le SMS ou l’e-mail s’ouvre dans ton application : c’est toi qui l’envoyez.</p>
   </Form>;
 }
 
@@ -199,7 +199,7 @@ function LeadForm({ initial }: { initial: { pole: string; leads: string } }) {
   return <Form onSubmit={() => save({ ...data, poleLeads: { ...(data.poleLeads || {}), [initial.pole]: leads.trim() } })}>
     <label>Responsable(s) du pôle {initial.pole}<input list="names" placeholder="Ex. : Marie Dupont, Karim B." maxLength={300} value={leads} onChange={e => setLeads(e.target.value)} />
       <datalist id="names">{owners(data.tasks, data.volunteers).map(n => <option key={n}>{n}</option>)}</datalist></label>
-    <p className="muted">Séparez plusieurs noms par une virgule. Si le responsable est aussi inscrit comme bénévole avec ses coordonnées, vous pourrez le joindre en un clic.</p>
+    <p className="muted">Sépare plusieurs noms par une virgule. Si le responsable est aussi inscrit comme bénévole avec ses coordonnées, tu pourras le joindre en un clic.</p>
   </Form>;
 }
 

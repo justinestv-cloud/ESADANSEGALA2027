@@ -27,7 +27,7 @@ export function Volunteers() {
 
   return <>
     <div className="tip"><Users size={22} /><div><strong>Une équipe par pôle</strong>
-      <p>Indiquez le ou les responsables de chaque pôle, puis ajoutez les bénévoles engagés avec leur téléphone ou leur e-mail s’ils sont d’accord. Ces informations ne sont visibles que par les coordinatrices.</p></div></div>
+      <p>Indique le ou les responsables de chaque pôle, puis ajoute les bénévoles engagés avec leur téléphone ou leur e-mail s’ils sont d’accord. Ces informations ne sont visibles que par les coordinatrices.</p></div></div>
 
     <div className="pole-grid">{[...volunteerPoles, ...(unassigned ? ['Sans pôle'] : [])].map(pole => {
       const team = data.volunteers.filter(v => pole === 'Sans pôle' ? !volunteerPoles.includes(v.pole || '') : v.pole === pole);
@@ -57,7 +57,7 @@ export function Volunteers() {
     <div className="tip supervision privacy">
       <ShieldCheck size={22} />
       <div><strong>Coordonnées : {withContacts} bénévole(s)</strong>
-        <p>Elles servent uniquement à l’organisation du gala. Pensez à les effacer après l’évènement.</p></div>
+        <p>Elles servent uniquement à l’organisation du gala. Pense à les effacer après l’évènement.</p></div>
       <button disabled={!ready || busy || !withContacts} onClick={eraseContacts}>Effacer toutes les coordonnées</button>
     </div>
   </>;

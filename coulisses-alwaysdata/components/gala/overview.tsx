@@ -41,7 +41,7 @@ export function Overview() {
     </div>
     {canEdit && <div className="tip supervision ticketing">
       <Ticket size={22} />
-      <div><strong>Vente des places</strong><p>Suivez les réservations dans l’espace billetterie (connexion requise, nouvel onglet).</p></div>
+      <div><strong>Vente des places</strong><p>Suis les réservations dans l’espace billetterie (connexion requise, nouvel onglet).</p></div>
       <a className="primary" href={TICKETING_URL} target="_blank" rel="noopener noreferrer">Ouvrir la billetterie <ArrowUpRight size={16} /></a>
     </div>}
 

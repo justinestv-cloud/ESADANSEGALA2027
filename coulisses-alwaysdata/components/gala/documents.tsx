@@ -14,7 +14,7 @@ export function Documents() {
   const shown = documents.filter(d => (category === 'Tous les documents' || d.category === category) && (d.title + ' ' + d.notes).toLowerCase().includes(query.toLowerCase()));
   return <>
     <div className="tip"><FolderOpen size={22} /><div><strong>Les liens du gala</strong>
-      <p>Ajoutez un lien vers un fichier ou un dossier : Drive, Canva, programme, plan de salle… Les droits d’accès au fichier se règlent dans le service qui l’héberge (Drive, Canva…).</p></div></div>
+      <p>Ajoute un lien vers un fichier ou un dossier : Drive, Canva, programme, plan de salle… Les droits d’accès au fichier se règlent dans le service qui l’héberge (Drive, Canva…).</p></div></div>
     <section className="panel">
       <div className="filters">
         <div className="search"><Search size={17} /><input aria-label="Rechercher un document" placeholder="Rechercher un document…" value={query} onChange={e => setQuery(e.target.value)} /></div>

@@ -4,7 +4,7 @@ import { withBase } from '@/lib/base-path';
 
 const page = (message: string) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Connexion · Coulisses</title><link rel="icon" href="${withBase('/brand/esa-danse.png')}"><style>
 @font-face{font-family:'Chau Philomene One';src:url('${withBase('/brand/chau.ttf')}') format('truetype');font-display:swap}
-@font-face{font-family:'Glacial Indifference';src:url('${withBase('/brand/glacial-regular.woff')}') format('woff');font-display:swap}
+@font-face{font-family:'Glacial Indifference';src:url('${withBase('/brand/glacial-regular.woff2')}') format('woff2');font-display:swap}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:#fff6e4;color:#3b1d17;font-family:'Glacial Indifference',system-ui,sans-serif}
 main{width:100%;max-width:380px;background:#fffdf8;border:1px solid #ead9cc;border-radius:16px;padding:32px 28px;text-align:center}
 img{width:112px;height:auto}h1{font-family:'Chau Philomene One',sans-serif;color:#9a0000;font-size:34px;margin:8px 0 4px;font-weight:400}
@@ -37,8 +37,8 @@ function fail(ip: string) {
 
 export function GET(request: Request) {
   const params = new URL(request.url).searchParams;
-  const message = params.has('bloque') ? 'Trop d’essais. Réessayez dans 15 minutes.'
-    : params.has('erreur') ? 'Mot de passe incorrect. Réessayez.' : '';
+  const message = params.has('bloque') ? 'Trop d’essais. Réessaie dans 15 minutes.'
+    : params.has('erreur') ? 'Mot de passe incorrect. Réessaie.' : '';
   return new Response(page(message), {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
 }
 

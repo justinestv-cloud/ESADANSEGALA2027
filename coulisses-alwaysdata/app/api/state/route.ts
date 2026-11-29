@@ -44,7 +44,7 @@ export async function GET(req: Request) {
 }
 export async function PUT(req: Request) {
   const access = identity(req);
-  if (!access.signedIn) return new Response('Connectez-vous pour modifier le gala.', {status:401, headers});
+  if (!access.signedIn) return new Response('Connecte-toi pour modifier le gala.', {status:401, headers});
   if (!access.canEdit) return new Response('La modification est réservée aux personnes autorisées.', {status:403, headers});
   if (!originMatches(req)) return new Response('Origine refusée', {status:403, headers});
   let body: Body;
@@ -53,13 +53,13 @@ export async function PUT(req: Request) {
   if (!d || !Array.isArray(d.tasks) || !Array.isArray(d.volunteers) || !Number.isInteger(body.revision) || body.revision < 0)
     return new Response('Données invalides', {status:400, headers});
   if (d.documents !== undefined && (!Array.isArray(d.documents) || d.documents.some(invalidDocument)))
-    return new Response('Document invalide : vérifiez le titre et le lien http ou https.', {status:400, headers});
+    return new Response('Document invalide : vérifie le titre et le lien http ou https.', {status:400, headers});
   if (d.poleLeads !== undefined && (!isRecord(d.poleLeads) || Object.values(d.poleLeads).some(v => !shortText(v, 300))))
     return new Response('Responsables de pôle invalides.', {status:400, headers});
   if (d.volunteers.some(invalidVolunteer))
-    return new Response('Bénévole invalide : vérifiez le pôle, le téléphone et l’e-mail.', {status:400, headers});
+    return new Response('Bénévole invalide : vérifie le pôle, le téléphone et l’e-mail.', {status:400, headers});
   if (d.sales !== undefined && (!Array.isArray(d.sales) || d.sales.some(invalidSale)))
-    return new Response('Produit invalide : vérifiez les quantités et les montants.', {status:400, headers});
+    return new Response('Produit invalide : vérifie les quantités et les montants.', {status:400, headers});
   // Une page restée ouverte avec l’ancienne version n’envoie pas tous les champs : on conserve ceux déjà enregistrés.
   if (d.documents === undefined || d.poleLeads === undefined || d.sales === undefined) {
     const existing = current();
@@ -73,6 +73,6 @@ export async function PUT(req: Request) {
   const result = database().prepare(
     'UPDATE gala_state SET data = ?, revision = revision + 1 WHERE id = 1 AND revision = ?',
   ).run(data, body.revision);
-  if (!result.changes) return new Response('Le projet a été modifié entre-temps. Rechargez la page avant de reprendre votre modification.', {status:409, headers});
+  if (!result.changes) return new Response('Le projet a été modifié entre-temps. Recharge la page avant de reprendre ta modification.', {status:409, headers});
   return Response.json({revision:body.revision+1}, {headers});
 }

@@ -23,8 +23,8 @@ export function RetroPlanning() {
   return <>
     <div className="tip"><CalendarDays size={22} /><div>
       <strong>{galaCountdown(data.date, today)}</strong>
-      <p>{data.date ? 'Chaque tâche affiche son repère J-… par rapport au gala. ' : 'Renseignez la date dans « Paramètres du gala » pour afficher les repères J-… sur chaque tâche. '}
-        Les tâches terminées disparaissent de cette liste. La cloche crée un rappel à importer dans votre agenda.</p>
+      <p>{data.date ? 'Chaque tâche affiche son repère J-… par rapport au gala. ' : 'Renseigne la date dans « Paramètres du gala » pour afficher les repères J-… sur chaque tâche. '}
+        Les tâches terminées disparaissent de cette liste. La cloche crée un rappel à importer dans ton agenda.</p>
     </div></div>
     {sections.map(section => <section className="panel followpanel" key={section.title}>
       <div className="sectiontitle"><h2>{section.title}</h2><span>{section.tasks.length} tâche(s)</span></div>
@@ -32,7 +32,7 @@ export function RetroPlanning() {
       {!section.tasks.length && <div className="empty">{section.empty}</div>}
     </section>)}
     <div className="tip supervision">
-      <div><strong>{lists.unscheduled} tâche(s) sans échéance</strong><p>Ajoutez une date à une tâche pour la placer dans le rétro-planning.</p></div>
+      <div><strong>{lists.unscheduled} tâche(s) sans échéance</strong><p>Ajoute une date à une tâche pour la placer dans le rétro-planning.</p></div>
       <button onClick={() => setView('Toutes les tâches')}>Voir toutes les tâches →</button>
     </div>
   </>;
